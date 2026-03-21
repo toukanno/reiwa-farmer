@@ -1,1 +1,131 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>令和農家シミュレーター</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>🌾 令和農家 令和農家シミュレーター</h1><p class="sub">reiwa-farmer</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>令和農家</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#0a1628,#1a2a4a,#0a1628);color:#e2e8f0;min-height:100vh;padding:1rem}
+.container{max-width:500px;margin:0 auto}
+h1{text-align:center;font-size:1.5rem;color:#4ade80;margin:.5rem 0;text-shadow:0 0 15px rgba(74,222,128,.2)}
+.top-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.5rem 0}
+.top-stat{background:rgba(255,255,255,.05);border-radius:10px;padding:.4rem;text-align:center;border:1px solid rgba(74,222,128,.1)}
+.top-stat .val{font-size:1.1rem;font-weight:bold;color:#4ade80}
+.top-stat .lbl{font-size:.6rem;color:#94a3b8}
+.season-bar{text-align:center;padding:.4rem;border-radius:8px;font-size:.8rem;font-weight:bold;margin:.4rem 0}
+.season-spring{background:rgba(236,72,153,.1);color:#ec4899}
+.season-summer{background:rgba(34,197,94,.1);color:#22c55e}
+.season-autumn{background:rgba(245,158,11,.1);color:#f59e0b}
+.season-winter{background:rgba(96,165,250,.1);color:#60a5fa}
+.farm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.5rem 0}
+.plot{background:rgba(255,255,255,.04);border:1px solid rgba(74,222,128,.1);border-radius:10px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-size:.7rem;position:relative}
+.plot:hover{border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.05);transform:scale(1.03)}
+.plot .crop-emoji{font-size:1.8rem;transition:all .3s}
+.plot .status{color:#94a3b8;font-size:.55rem;margin-top:.2rem}
+.plot.ready{animation:glow 1.5s infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 5px rgba(74,222,128,.2)}50%{box-shadow:0 0 15px rgba(74,222,128,.4)}}
+.panel{background:rgba(255,255,255,.04);border-radius:14px;padding:.8rem;margin:.5rem 0;border:1px solid rgba(255,255,255,.06)}
+.panel-title{font-size:.85rem;font-weight:bold;color:#4ade80;margin-bottom:.5rem}
+.seed-list{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem}
+.seed-btn{background:rgba(255,255,255,.05);border:1px solid rgba(74,222,128,.1);color:#e2e8f0;padding:.5rem;border-radius:8px;cursor:pointer;font-size:.75rem;text-align:center;transition:all .2s}
+.seed-btn:hover{background:rgba(74,222,128,.1);border-color:#4ade80}
+.seed-btn.selected{background:rgba(74,222,128,.15);border-color:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.2)}
+.seed-btn .emoji{font-size:1.2rem}
+.market-list{display:flex;flex-direction:column;gap:.3rem}
+.market-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.03);padding:.4rem .6rem;border-radius:8px;font-size:.75rem}
+.sell-btn{background:linear-gradient(135deg,#166534,#22c55e);border:none;color:#fff;padding:.2rem .6rem;border-radius:6px;cursor:pointer;font-size:.7rem;font-weight:bold}
+.sell-btn:hover{transform:scale(1.05)}
+.sell-btn:disabled{opacity:.3;cursor:default;transform:none}
+.btn-row{display:flex;gap:.4rem;justify-content:center;margin:.5rem 0}
+.btn{background:linear-gradient(135deg,#166534,#4ade80);border:none;color:#0a1628;padding:.4rem 1rem;border-radius:8px;cursor:pointer;font-weight:bold;font-size:.8rem;transition:all .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(74,222,128,.3)}
+.log{max-height:100px;overflow-y:auto;font-size:.65rem;color:#94a3b8;margin-top:.3rem}
+.log-entry{padding:.2rem 0;border-bottom:1px solid rgba(255,255,255,.03)}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>令和農家シミュレーター</h1>
+<div class="top-bar">
+  <div class="top-stat"><div class="val" id="money">5000</div><div class="lbl">所持金 (円)</div></div>
+  <div class="top-stat"><div class="val" id="dayNum">1日目</div><div class="lbl">経過日数</div></div>
+  <div class="top-stat"><div class="val" id="fame">0</div><div class="lbl">知名度</div></div>
+</div>
+<div class="season-bar" id="seasonBar">春</div>
+<div class="farm-grid" id="farmGrid"></div>
+<div class="panel">
+  <div class="panel-title">種を選択</div>
+  <div class="seed-list" id="seedList"></div>
+</div>
+<div class="panel">
+  <div class="panel-title">直売マーケット</div>
+  <div class="market-list" id="marketList"></div>
+</div>
+<div class="btn-row">
+  <button class="btn" onclick="advanceDay()">次の日へ</button>
+  <button class="btn" onclick="waterAll()">全て水やり 💧</button>
+</div>
+<div class="panel"><div class="panel-title">農業日誌</div><div class="log" id="log"></div></div>
+</div>
+<script>
+const CROPS=[
+  {name:'トマト',emoji:'🍅',seasons:['春','夏'],cost:200,price:500,growDays:4,water:true},
+  {name:'きゅうり',emoji:'🥒',seasons:['春','夏'],cost:150,price:350,growDays:3,water:true},
+  {name:'いちご',emoji:'🍓',seasons:['春'],cost:300,price:800,growDays:5,water:true},
+  {name:'とうもろこし',emoji:'🌽',seasons:['夏'],cost:180,price:450,growDays:4,water:true},
+  {name:'さつまいも',emoji:'🍠',seasons:['秋'],cost:160,price:400,growDays:5,water:false},
+  {name:'かぼちゃ',emoji:'🎃',seasons:['秋'],cost:250,price:600,growDays:6,water:true},
+  {name:'大根',emoji:'🥬',seasons:['秋','冬'],cost:120,price:300,growDays:4,water:true},
+  {name:'みかん',emoji:'🍊',seasons:['冬'],cost:350,price:900,growDays:7,water:true}
+];
+const SEASONS=['春','夏','秋','冬'];
+const SEASON_CLASS={春:'season-spring',夏:'season-summer',秋:'season-autumn',冬:'season-winter'};
+const PLOTS=12;
+let state=JSON.parse(localStorage.getItem('reiwa-farm'))||{money:5000,day:1,fame:0,plots:Array(PLOTS).fill(null),inventory:{},selectedSeed:null,log:[]};
+function save(){localStorage.setItem('reiwa-farm',JSON.stringify(state))}
+function getSeason(){return SEASONS[Math.floor(((state.day-1)%28)/7)]}
+function addLog(msg){state.log.unshift(`${state.day}日目: ${msg}`);if(state.log.length>30)state.log.pop()}
+function render(){
+  const season=getSeason();
+  document.getElementById('money').textContent=state.money.toLocaleString();
+  document.getElementById('dayNum').textContent=state.day+'日目';
+  document.getElementById('fame').textContent=state.fame;
+  const sb=document.getElementById('seasonBar');sb.textContent=`${season} (${Math.floor(((state.day-1)%28)%7)+1}/7日)`;sb.className='season-bar '+SEASON_CLASS[season];
+  // Farm grid
+  const fg=document.getElementById('farmGrid');
+  fg.innerHTML=state.plots.map((p,i)=>{
+    if(!p)return`<div class="plot" onclick="plant(${i})"><div class="crop-emoji">🌱</div><div class="status">空き地</div></div>`;
+    const c=CROPS[p.cropIdx];const prog=p.days/c.growDays;const ready=prog>=1;
+    const emoji=ready?c.emoji:prog>=.5?'🌿':'🌱';
+    return`<div class="plot${ready?' ready':''}" onclick="${ready?`harvest(${i})`:`waterPlot(${i})`}"><div class="crop-emoji">${emoji}</div><div class="status">${c.name} ${ready?'収穫可！':Math.floor(prog*100)+'%'}${p.watered?'💧':''}</div></div>`;
+  }).join('');
+  // Seeds
+  const avail=CROPS.filter(c=>c.seasons.includes(season));
+  document.getElementById('seedList').innerHTML=avail.map((c,ci)=>{const idx=CROPS.indexOf(c);return`<button class="seed-btn${state.selectedSeed===idx?' selected':''}" onclick="selectSeed(${idx})"><div class="emoji">${c.emoji}</div>${c.name} (${c.cost}円)`}).join('');
+  // Market
+  const inv=state.inventory;
+  document.getElementById('marketList').innerHTML=Object.entries(inv).filter(([k,v])=>v>0).map(([k,v])=>{const c=CROPS[k];const bonus=Math.floor(state.fame/10)*50;const price=c.price+bonus;return`<div class="market-item"><span>${c.emoji} ${c.name} x${v}</span><span>${price}円</span><button class="sell-btn" onclick="sell(${k})">売る</button></div>`}).join('')||'<div style="font-size:.75rem;color:#64748b;text-align:center;padding:.5rem">倉庫は空です</div>';
+  document.getElementById('log').innerHTML=state.log.map(l=>`<div class="log-entry">${l}</div>`).join('');
+}
+function selectSeed(idx){state.selectedSeed=state.selectedSeed===idx?null:idx;render()}
+function plant(plotIdx){
+  if(state.selectedSeed===null)return;
+  const c=CROPS[state.selectedSeed];
+  if(state.money<c.cost){addLog(`${c.name}を植えるお金が足りない！`);save();render();return}
+  if(!c.seasons.includes(getSeason())){addLog(`${c.name}は${c.seasons.join('・')}しか植えられない！`);save();render();return}
+  state.money-=c.cost;state.plots[plotIdx]={cropIdx:state.selectedSeed,days:0,watered:false};
+  addLog(`${c.emoji} ${c.name}を植えた`);save();render();
+}
+function waterPlot(i){const p=state.plots[i];if(!p||p.watered)return;p.watered=true;save();render()}
+function waterAll(){state.plots.forEach(p=>{if(p&&!p.watered)p.watered=true});addLog('全ての畑に水やりした 💧');save();render()}
+function harvest(i){const p=state.plots[i];if(!p)return;const c=CROPS[p.cropIdx];state.inventory[p.cropIdx]=(state.inventory[p.cropIdx]||0)+1;state.plots[i]=null;addLog(`${c.emoji} ${c.name}を収穫した！`);save();render()}
+function sell(cropIdx){const c=CROPS[cropIdx];if(!state.inventory[cropIdx]||state.inventory[cropIdx]<=0)return;const bonus=Math.floor(state.fame/10)*50;const price=c.price+bonus;state.inventory[cropIdx]--;state.money+=price;state.fame+=2;addLog(`${c.emoji} ${c.name}を${price}円で売った`);save();render()}
+function advanceDay(){state.day++;state.plots.forEach(p=>{if(p){if(p.watered||!CROPS[p.cropIdx].water)p.days++;p.watered=false}});
+  if(state.day%7===0){const s=getSeason();addLog(`季節が変わった！ → ${s}`)}
+  save();render();
+}
+render();
+</script>
+</body>
+</html>
