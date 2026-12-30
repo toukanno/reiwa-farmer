@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する令和農家アプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/reiwa-farmer/
+
+## ライセンス
+
+[MIT License](LICENSE)
